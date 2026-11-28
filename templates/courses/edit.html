@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Edit Course</title>
+    <title>Edit Course - LMS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
@@ -17,17 +17,17 @@
             <form action="/courses/edit/{{ course['id'] }}" method="POST">
                 <div class="input-group">
                     <label>Course Title <span class="required">*</span></label>
-                    <input type="text" name="title" value="{{ course['title'] }}" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                    <input type="text" name="title" value="{{ course['title'] }}" required>
                 </div>
                 <div class="input-group">
                     <label>Description <span class="required">*</span></label>
-                    <textarea name="description" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; height: 100px;">{{ course['description'] }}</textarea>
+                    <textarea name="description" required style="height: 100px;">{{ course['description'] }}</textarea>
                 </div>
                 <div class="input-group">
                     <label>Instructor Name <span class="required">*</span></label>
-                    <input type="text" name="teacher_name" value="{{ course['teacher_name'] }}" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                    <input type="text" name="teacher_name" value="{{ course['teacher_name'] }}" required>
                 </div>
-                <button type="submit" class="btn-primary" style="margin-top: 10px; background: #f59e0b;">Update Course</button>
+                <button type="submit" class="btn-primary" style="margin-top: 10px; background: #f59e0b;"><i class="fas fa-edit"></i> Update Course</button>
             </form>
         </div>
     </div>

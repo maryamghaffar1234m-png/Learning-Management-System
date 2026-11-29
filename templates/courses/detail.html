@@ -30,7 +30,7 @@
                                 <i class="fas fa-file-pdf text-orange" style="font-size: 20px; margin-right: 10px;"></i>
                                 <strong>{{ material['title'] }}</strong> ({{ material['file_type'] }})
                             </div>
-                            <a href="#" class="btn-sm">Download</a>
+                            <a href="/courses/action/Download_Material/{{ material['title'] }}" class="btn-sm">Download</a>
                         </li>
                         {% else %}
                         <p style="color: #64748b;">No materials uploaded yet.</p>

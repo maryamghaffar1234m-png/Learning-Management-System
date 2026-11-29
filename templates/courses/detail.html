@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ course['title'] }}</title>
+    <title>{{ course['title'] }} - Details</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
@@ -12,20 +12,25 @@
         <a href="/courses"><i class="fas fa-arrow-left"></i> Back to Courses</a>
     </div>
     <div class="main-content">
-        <h1>{{ course['title'] }}</h1>
-        <p style="color: #64748b; font-size: 16px;"><strong>Instructor:</strong> {{ course['teacher_name'] }}</p>
-        <p style="margin-top: 10px; margin-bottom: 30px;">{{ course['description'] }}</p>
+        <div class="section-box" style="margin-bottom: 20px; border-left: 5px solid #0284c7;">
+            <h1 style="margin-bottom: 5px;">{{ course['title'] }}</h1>
+            <p style="color: #64748b; font-size: 16px;"><i class="fas fa-chalkboard-teacher text-blue"></i> Instructor: {{ course['teacher_name'] }}</p>
+            <p style="margin-top: 15px; color: #333;">{{ course['description'] }}</p>
+        </div>
 
         <div class="content-grid">
-            <!-- Left: Materials -->
+            <!-- Left Column: Study Materials -->
             <div class="left-column">
                 <div class="section-box">
-                    <h2><i class="fas fa-folder-open text-blue"></i> Study Materials</h2>
-                    <ul style="list-style: none; padding: 0;">
+                    <h2><i class="fas fa-folder-open text-orange"></i> Study Materials</h2>
+                    <ul style="list-style: none; padding: 0; margin-top: 15px;">
                         {% for material in materials %}
-                        <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-file-pdf text-orange" style="font-size: 20px;"></i>
-                            <span><strong>{{ material['title'] }}</strong> ({{ material['file_type'] }})</span>
+                        <li style="padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <i class="fas fa-file-pdf text-orange" style="font-size: 20px; margin-right: 10px;"></i>
+                                <strong>{{ material['title'] }}</strong> ({{ material['file_type'] }})
+                            </div>
+                            <a href="#" class="btn-sm">Download</a>
                         </li>
                         {% else %}
                         <p style="color: #64748b;">No materials uploaded yet.</p>
@@ -34,10 +39,10 @@
 
                     <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
                     
-                    <h3>Upload New Material</h3>
+                    <h3><i class="fas fa-upload text-blue"></i> Upload New Material</h3>
                     <form action="/courses/{{ course['id'] }}/upload" method="POST" style="display: flex; gap: 10px; margin-top: 10px;">
-                        <input type="text" name="material_title" placeholder="Material Title" required style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px;">
-                        <select name="file_type" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px;">
+                        <input type="text" name="material_title" placeholder="Material Title" required style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <select name="file_type" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
                             <option value="PDF">PDF</option>
                             <option value="Video">Video</option>
                             <option value="Doc">Doc</option>
@@ -47,13 +52,13 @@
                 </div>
             </div>
 
-            <!-- Right: Enrollments -->
+            <!-- Right Column: Enrolled Students -->
             <div class="right-column">
                 <div class="section-box">
                     <h2><i class="fas fa-users text-green"></i> Enrolled Students</h2>
-                    <ul style="list-style: none; padding: 0;">
+                    <ul style="list-style: none; padding: 0; margin-top: 15px;">
                         {% for student in enrollments %}
-                        <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px;">
+                        <li style="padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
                             <div class="icon-box blue" style="width:30px; height:30px; font-size:14px;"><i class="fas fa-user"></i></div>
                             <strong>{{ student['student_name'] }}</strong>
                         </li>
@@ -64,9 +69,9 @@
 
                     <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
                     
-                    <h3>Enroll Student</h3>
+                    <h3><i class="fas fa-user-plus text-green"></i> Enroll a Student</h3>
                     <form action="/courses/{{ course['id'] }}/enroll" method="POST" style="display: flex; gap: 10px; margin-top: 10px;">
-                        <input type="text" name="student_name" placeholder="Student Name" required style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px;">
+                        <input type="text" name="student_name" placeholder="Student Name" required style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
                         <button type="submit" class="btn-sm" style="background:#16a34a; border:none; cursor:pointer;">Enroll</button>
                     </form>
                 </div>

@@ -8,10 +8,10 @@ from backend.database import init_db
 
 app = Flask(__name__)
 
-# Database aur tables initialize karein
+# Database setup
 init_db()
 
-# Saare modules ke blueprints register karein
+# Register blueprints
 app.register_blueprint(auth_bp)
 app.register_blueprint(course_bp)
 app.register_blueprint(student_bp)
@@ -20,7 +20,4 @@ app.register_blueprint(results_bp)
 
 if __name__ == '__main__':
     app.run(debug=True)
-    
-    
-    
     

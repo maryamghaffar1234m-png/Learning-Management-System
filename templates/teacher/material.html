@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Materials - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
+        <a href="/teacher/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/teacher/courses"><i class="fas fa-book"></i> Manage Courses</a>
+        <a href="/teacher/materials" class="active"><i class="fas fa-folder-plus"></i> Upload Materials</a>
+        <a href="/teacher/assignments"><i class="fas fa-file-signature"></i> Assignments</a>
+        <a href="/teacher/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
+        <a href="/teacher/grading"><i class="fas fa-check-circle"></i> Grading</a>
+        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="main-content">
+        <h1>Upload Study Material</h1>
+        <div class="section-box" style="max-width: 600px; margin-top: 20px;">
+            <!-- Form ka action mock route par bhej diya hai taake button kaam kare -->
+            <form action="/teacher/action/Upload_Material/New_File" method="GET">
+                <div class="input-group">
+                    <label>Select Course <span class="required">*</span></label>
+                    <select required>
+                        <option value="" disabled selected>Select course...</option>
+                        <option value="SC">Software Construction</option>
+                        <option value="DB">Database Systems</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Material Title <span class="required">*</span></label>
+                    <input type="text" placeholder="e.g. Chapter 1 Notes" required>
+                </div>
+                <div class="input-group">
+                    <label>Upload File <span class="required">*</span></label>
+                    <input type="file" required style="padding: 10px; background: #fff;">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px;"><i class="fas fa-upload"></i> Upload Material</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

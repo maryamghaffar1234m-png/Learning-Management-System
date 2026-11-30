@@ -90,3 +90,7 @@ def enroll_student(id):
     conn.commit()
     conn.close()
     return redirect(url_for('courses.course_detail', id=id))
+# Naya Route: Download button ko functional karne ke liye
+@course_bp.route('/courses/action/<action_type>/<item_name>')
+def mock_action(action_type, item_name):
+    return render_template('courses/action_success.html', action_type=action_type, item_name=item_name)

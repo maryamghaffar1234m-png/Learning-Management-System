@@ -297,6 +297,7 @@ th {
     box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); outline: none;
 }
 .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 13px; color: #64748b; }
+feature/maryam-course-management
 /* --- Professional Form Inputs (Create/Edit Pages) --- */
 .input-group {
     margin-bottom: 20px;
@@ -338,4 +339,9 @@ th {
     min-height: 100px;
 }
 
+/* Result Badges */
+.bg-green { background: #dcfce7; color: #16a34a; }
+.bg-orange { background: #ffedd5; color: #ea580c; }
+.bg-red { background: #fee2e2; color: #dc2626; }
+ development
 

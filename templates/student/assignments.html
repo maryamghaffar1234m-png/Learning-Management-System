@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assignments - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-graduation-cap"></i> LMS Student</h2>
+        <a href="/student/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/student/courses"><i class="fas fa-book"></i> My Courses</a>
+        <a href="/student/materials"><i class="fas fa-folder-open"></i> Study Materials</a>
+        <a href="/student/assignments" class="active"><i class="fas fa-file-alt"></i> Assignments</a>
+        <a href="/student/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
+        <a href="/student/results"><i class="fas fa-chart-line"></i> My Results</a>
+        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="main-content">
+        <h1>Assignments & Deadlines</h1>
+        <div class="section-box mt-20">
+            {% for assignment in assignments %}
+            <div class="list-item">
+                <div class="icon-box orange"><i class="fas fa-file-alt"></i></div>
+                <div class="item-details">
+                    <h4>{{ assignment.title }}</h4>
+                    <p>Course: {{ assignment.course }} | Due: {{ assignment.deadline }}</p>
+                </div>
+                <a href="/student/action/submit/{{ assignment.title }}" class="btn-sm">Submit Task</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

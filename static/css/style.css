@@ -344,4 +344,22 @@ feature/maryam-course-management
 .bg-orange { background: #ffedd5; color: #ea580c; }
 .bg-red { background: #fee2e2; color: #dc2626; }
  development
+/* Fix Input Icon Overlap */
+.input-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.input-icon-wrapper i {
+    position: absolute;
+    left: 15px;
+    color: #94a3b8;
+    font-size: 16px;
+    z-index: 10;
+}
+.input-icon-wrapper input,
+.input-icon-wrapper select {
+    padding-left: 45px !important; 
+    width: 100%;
+}
 

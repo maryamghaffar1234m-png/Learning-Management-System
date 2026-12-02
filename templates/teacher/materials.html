@@ -10,37 +10,62 @@
     <div class="sidebar">
         <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
         <a href="/teacher/dashboard"><i class="fas fa-home"></i> Dashboard</a>
-        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a> 
-        <a href="/teacher/materials"><i class="fas fa-folder-plus"></i> Upload Materials</a>
+        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a>
+        <a href="/teacher/materials" class="active"><i class="fas fa-folder-plus"></i> Upload Materials</a>
         <a href="/teacher/assignments"><i class="fas fa-file-signature"></i> Assignments</a>
         <a href="/teacher/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
         <a href="/teacher/grading"><i class="fas fa-check-circle"></i> Grading</a>
-        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="main-content">
-        <h1>Upload Study Material</h1>
+        <h1>Upload Material</h1>
+        
         <div class="section-box" style="max-width: 600px; margin-top: 20px;">
-            <!-- Form ka action mock route par bhej diya hai taake button kaam kare -->
-            <form action="/teacher/action/Upload_Material/New_File" method="GET">
+            <form method="POST" enctype="multipart/form-data">
                 <div class="input-group">
-                    <label>Select Course <span class="required">*</span></label>
-                    <select required>
-                        <option value="" disabled selected>Select course...</option>
-                        <option value="SC">Software Construction</option>
-                        <option value="DB">Database Systems</option>
+                    <label>Select Course</label>
+                    <select name="course_id" required>
+                        {% for course in courses %}
+                        <option value="{{ course['id'] }}">{{ course['title'] }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div class="input-group">
-                    <label>Material Title <span class="required">*</span></label>
-                    <input type="text" placeholder="e.g. Chapter 1 Notes" required>
+                    <label>Material Title</label>
+                    <input type="text" name="title" placeholder="e.g. Chapter 1 Notes" required>
                 </div>
                 <div class="input-group">
-                    <label>Upload File <span class="required">*</span></label>
-                    <input type="file" required style="padding: 10px; background: #fff;">
+                    <label>Choose File (PDF, PPT, Word)</label>
+                    <input type="file" name="file" required style="padding: 10px; background: #fff;">
                 </div>
-                <button type="submit" class="btn-primary" style="margin-top: 10px;"><i class="fas fa-upload"></i> Upload Material</button>
+                <button type="submit" class="btn-primary">Upload</button>
             </form>
+        </div>
+
+        <div class="section-box mt-20">
+            <h2><i class="fas fa-folder-open text-blue"></i> Uploaded Materials</h2>
+            {% for m in materials %}
+            <div class="list-item">
+                <div class="icon-box blue"><i class="fas fa-file-pdf"></i></div>
+                <div class="item-details">
+                    <h4>{{ m['title'] }}</h4>
+                    <p>Course: {{ m['course_title'] }}</p>
+                </div>
+                
+                <!-- DOWNLOAD AUR DELETE BUTTONS -->
+                <div style="display: flex; gap: 10px;">
+                    <a href="/static/uploads/{{ m['file_name'] }}" target="_blank" class="btn-sm">Download</a>
+                    <form action="/teacher/materials/delete/{{ m['id'] }}" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn-sm" style="background: #ef4444; border: none; cursor: pointer;">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: #64748b;">No materials uploaded yet.</p>
+            {% endfor %}
         </div>
     </div>
 </body>
 </html>
+
+

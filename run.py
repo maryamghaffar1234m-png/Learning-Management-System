@@ -7,6 +7,8 @@ from backend.routes.results import results_bp
 from backend.database import init_db
 
 app = Flask(__name__)
+app.secret_key = "lms_super_secret_key"
+
 
 # Database setup
 init_db()

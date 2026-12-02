@@ -1,41 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Grading - LMS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
+<head><meta charset="UTF-8"><title>Grading</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/static/css/style.css"></head>
 <body>
     <div class="sidebar">
         <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
         <a href="/teacher/dashboard"><i class="fas fa-home"></i> Dashboard</a>
-        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a> 
+        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a>
         <a href="/teacher/materials"><i class="fas fa-folder-plus"></i> Upload Materials</a>
         <a href="/teacher/assignments"><i class="fas fa-file-signature"></i> Assignments</a>
         <a href="/teacher/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
-        <a href="/teacher/grading"><i class="fas fa-check-circle"></i> Grading</a>
-        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="/teacher/grading" class="active"><i class="fas fa-check-circle"></i> Grading</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="main-content">
-        <h1>Grade Submissions</h1>
-        <div class="section-box mt-20">
-            <table>
-                <thead>
-                    <tr><th>Student</th><th>Task</th><th>Course</th><th>Date</th><th>Action</th></tr>
-                </thead>
-                <tbody>
-                    {% for sub in submissions %}
-                    <tr>
-                        <td><strong>{{ sub.student }}</strong></td>
-                        <td>{{ sub.task }}</td>
-                        <td>{{ sub.course }}</td>
-                        <td>{{ sub.date }}</td>
-                        <td><a href="/teacher/action/Grade/{{ sub.student }}_{{ sub.task }}" class="btn-sm" style="background:#16a34a;">Enter Marks</a></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <h1>Grade Students</h1>
+        <div class="section-box" style="max-width: 600px; margin-top: 20px;">
+            <form method="POST">
+                <div class="input-group">
+                    <label>Select Student & Course</label>
+                    <select name="student_id" required>
+                        {% for s in students %}
+                        <option value="{{ s['id'] }}">{{ s['name'] }} ({{ s['course_title'] }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Hidden fields to grab course_id if needed -->
+                <div class="input-group"><label>Assessment Name</label><input type="text" name="assessment" required></div>
+                <div class="input-group"><label>Marks Obtained</label><input type="number" name="marks" required></div>
+                <div class="input-group"><label>Total Marks</label><input type="number" name="total" required></div>
+                <div class="input-group"><label>Feedback</label><input type="text" name="feedback" required></div>
+                <button type="submit" class="btn-primary">Submit Grade</button>
+            </form>
         </div>
     </div>
 </body>

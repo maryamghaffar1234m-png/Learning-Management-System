@@ -1,52 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Assignments - LMS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
+<head><meta charset="UTF-8"><title>Assignments</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/static/css/style.css"></head>
 <body>
     <div class="sidebar">
         <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
         <a href="/teacher/dashboard"><i class="fas fa-home"></i> Dashboard</a>
-        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a> 
+        <a href="/courses"><i class="fas fa-book"></i> Manage All Courses</a>
         <a href="/teacher/materials"><i class="fas fa-folder-plus"></i> Upload Materials</a>
-        <a href="/teacher/assignments"><i class="fas fa-file-signature"></i> Assignments</a>
+        <a href="/teacher/assignments" class="active"><i class="fas fa-file-signature"></i> Assignments</a>
         <a href="/teacher/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
         <a href="/teacher/grading"><i class="fas fa-check-circle"></i> Grading</a>
-        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="main-content">
         <h1>Create Assignment</h1>
         <div class="section-box" style="max-width: 600px; margin-top: 20px;">
-            <form action="/teacher/action/Create_Assignment/New_Task" method="GET">
-                <div class="input-group">
-                    <label>Assignment Title <span class="required">*</span></label>
-                    <input type="text" placeholder="e.g. SCM Plan Assignment" required>
-                </div>
-                <div class="input-group">
-                    <label>Deadline <span class="required">*</span></label>
-                    <input type="date" required>
-                </div>
-                <div class="input-group">
-                    <label>Total Marks <span class="required">*</span></label>
-                    <input type="number" placeholder="e.g. 20" required>
-                </div>
-                <button type="submit" class="btn-primary" style="margin-top: 10px;"><i class="fas fa-plus"></i> Create Assignment</button>
+            <form method="POST">
+                <div class="input-group"><label>Course</label><select name="course_id" required>{% for c in courses %}<option value="{{ c['id'] }}">{{ c['title'] }}</option>{% endfor %}</select></div>
+                <div class="input-group"><label>Title</label><input type="text" name="title" required></div>
+                <div class="input-group"><label>Deadline</label><input type="date" name="deadline" required></div>
+                <div class="input-group"><label>Total Marks</label><input type="number" name="total_marks" required></div>
+                <button type="submit" class="btn-primary">Create</button>
             </form>
         </div>
-
         <div class="section-box mt-20">
-            <h2><i class="fas fa-list text-blue"></i> Active Assignments</h2>
+            <h2>Active Assignments</h2>
             {% for a in assignments %}
-            <div class="list-item">
-                <div class="item-details">
-                    <h4>{{ a.title }}</h4>
-                    <p>Course: {{ a.course }} | Due: {{ a.deadline }}</p>
-                </div>
-                <a href="/teacher/action/Delete_Assignment/{{ a.title }}" class="btn-sm" style="background:#ef4444;">Delete</a>
-            </div>
+            <div class="list-item"><p><strong>{{ a['title'] }}</strong> (Course: {{ a['course_title'] }}, Due: {{ a['deadline'] }})</p></div>
             {% endfor %}
         </div>
     </div>

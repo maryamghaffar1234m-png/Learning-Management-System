@@ -1,55 +1,37 @@
-from flask import Blueprint, render_template, redirect, url_for
+from flask import Blueprint, render_template, session, redirect, url_for
+from backend.database import get_connection
 
 student_bp = Blueprint('student', __name__)
 
 @student_bp.route('/student/dashboard')
 def dashboard():
-    student_info = {"name": "Musfira", "roll_no": "041", "enrolled_courses": 4, "pending_assignments": 2}
-    courses = [{"title": "Software Construction", "instructor": "Mam Unzila"}, {"title": "Database Systems", "instructor": "Mam Fatima"}]
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    student_id = session['user_id']
+    conn = get_connection()
+    
+    # ASLI DATABASE SE COURSES
+    courses = conn.execute('''
+        SELECT courses.*, users.name as teacher_name 
+        FROM enrollments JOIN courses ON enrollments.course_id = courses.id
+        JOIN users ON courses.teacher_id = users.id WHERE enrollments.student_id = ?
+    ''', (student_id,)).fetchall()
+    
+    student_info = {"name": session['name'], "enrolled_courses": len(courses), "pending_assignments": 2}
+    conn.close()
     return render_template('student/dashboard.html', student=student_info, courses=courses)
 
+# Button Routes (Taake 404 na aaye)
 @student_bp.route('/student/courses')
-def courses_page():
-    courses = [
-        {"title": "Software Construction", "instructor": "Mam Unzila", "code": "SC-201"},
-        {"title": "Database Systems", "instructor": "Mam Fatima", "code": "DB-102"},
-        {"title": "Web Engineering", "instructor": "Mam Ayesha", "code": "WE-301"}
-    ]
-    return render_template('student/courses.html', courses=courses)
-
+def courses_page(): return render_template('student/courses.html')
 @student_bp.route('/student/materials')
-def materials_page():
-    materials = [
-        {"title": "SCM Plan Notes", "course": "Software Construction", "type": "PDF"},
-        {"title": "ER Diagram Guide", "course": "Database Systems", "type": "Doc"}
-    ]
-    return render_template('student/materials.html', materials=materials)
-
+def materials_page(): return render_template('student/materials.html')
 @student_bp.route('/student/assignments')
-def assignments_page():
-    assignments = [
-        {"title": "SCM Plan Assignment", "course": "Software Construction", "deadline": "Nov 25, 2026", "status": "Pending"},
-        {"title": "SQL Queries Task", "course": "Database Systems", "deadline": "Nov 28, 2026", "status": "Pending"}
-    ]
-    return render_template('student/assignments.html', assignments=assignments)
-
+def assignments_page(): return render_template('student/assignments.html')
 @student_bp.route('/student/quizzes')
-def quizzes_page():
-    quizzes = [
-        {"title": "Quiz 1: Basics of SCM", "course": "Software Construction", "questions": 10},
-        {"title": "Quiz 1: Normalization", "course": "Database Systems", "questions": 15}
-    ]
-    return render_template('student/quizzes.html', quizzes=quizzes)
-
+def quizzes_page(): return render_template('student/quizzes.html')
 @student_bp.route('/student/results')
-def results_page():
-    results = [
-        {"assessment": "Assignment 1 (SCM)", "marks": "18/20", "feedback": "Excellent work!"},
-        {"assessment": "Quiz 1 (DB)", "marks": "15/15", "feedback": "Keep it up!"}
-    ]
-    return render_template('student/results.html', results=results)
+def results_page(): return render_template('student/results.html')
 
-# Naya Route: Har Button ke Action ke liye (Taake koi dead link na rahe)
 @student_bp.route('/student/action/<action_type>/<item_name>')
 def mock_action(action_type, item_name):
     return render_template('student/action_success.html', action_type=action_type, item_name=item_name)

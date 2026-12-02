@@ -1,53 +1,137 @@
-from flask import Blueprint, render_template, redirect, url_for
+import os 
+from werkzeug.utils import secure_filename 
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from backend.database import get_connection
 
 teacher_bp = Blueprint('teacher', __name__)
 
 @teacher_bp.route('/teacher/dashboard')
 def dashboard():
-    teacher_info = {"name": "Maham", "department": "Software Engineering", "total_courses": 2, "total_students": 85}
-    submissions = [
-        {"student": "Musfirah (041)", "task": "SCM Plan Assignment", "course": "Software Construction"},
-        {"student": "Ayesha (012)", "task": "ER Diagram Task", "course": "Database Systems"}
-    ]
-    return render_template('teacher/dashboard.html', teacher=teacher_info, submissions=submissions)
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    teacher_id = session['user_id']
+    conn = get_connection()
+    
+    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (teacher_id,)).fetchall()
+    # Asli students count
+    total_students = conn.execute('''SELECT COUNT(DISTINCT student_id) FROM enrollments 
+        JOIN courses ON enrollments.course_id = courses.id WHERE courses.teacher_id = ?''', (teacher_id,)).fetchone()[0]
+    conn.close()
+    
+    teacher_info = {"name": session['name'], "department": "Software Engineering", "total_courses": len(courses), "total_students": total_students}
+    return render_template('teacher/dashboard.html', teacher=teacher_info, courses=courses)
 
-@teacher_bp.route('/teacher/courses')
-def courses_page():
-    courses = [
-        {"title": "Software Construction", "students": 45, "status": "Active"},
-        {"title": "Web Engineering", "students": 40, "status": "Active"}
-    ]
-    return render_template('teacher/courses.html', courses=courses)
+# Upload Material
 
-@teacher_bp.route('/teacher/materials')
+
+@teacher_bp.route('/teacher/materials', methods=['GET', 'POST'])
 def materials_page():
-    return render_template('teacher/materials.html')
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    
+    if request.method == 'POST':
+        course_id = request.form.get('course_id')
+        title = request.form.get('title')
+        file = request.files['file']
+        
+        if file and file.filename != '':
+            filename = secure_filename(file.filename)
+            
+            # File save karne ka pakka rasta
+            upload_folder = os.path.join('static', 'uploads')
+            os.makedirs(upload_folder, exist_ok=True) # Agar folder nahi hai to bana dega
+            file_path = os.path.join(upload_folder, filename)
+            
+            file.save(file_path)
+            
+            conn.execute('INSERT INTO materials (course_id, title, file_name) VALUES (?, ?, ?)', 
+                         (course_id, title, filename))
+            conn.commit()
+            flash('Material Uploaded Successfully!', 'success')
+    
+    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    materials = conn.execute('''SELECT materials.*, courses.title as course_title 
+        FROM materials JOIN courses ON materials.course_id = courses.id 
+        WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+    conn.close()
+    return render_template('teacher/materials.html', courses=courses, materials=materials)
 
-@teacher_bp.route('/teacher/assignments')
+# NAYA ROUTE: Material Delete Karne Ke Liye
+@teacher_bp.route('/teacher/materials/delete/<int:id>', methods=['POST'])
+def delete_material(id):
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    
+    # Pehle database se file ka naam nikalein
+    material = conn.execute('SELECT file_name FROM materials WHERE id = ?', (id,)).fetchone()
+    
+    if material:
+        # Computer se file delete karein
+        file_path = os.path.join('static', 'uploads', material['file_name'])
+        if os.path.exists(file_path):
+            os.remove(file_path)
+            
+        # Database se record delete karein
+        conn.execute('DELETE FROM materials WHERE id = ?', (id,))
+        conn.commit()
+        flash('Material Deleted Successfully!', 'success')
+        
+    conn.close()
+    return redirect(url_for('teacher.materials_page'))
+
+# Create Assignment
+@teacher_bp.route('/teacher/assignments', methods=['GET', 'POST'])
 def assignments_page():
-    assignments = [
-        {"title": "SCM Plan Assignment", "course": "Software Construction", "deadline": "Nov 25, 2026"},
-        {"title": "ER Diagram Task", "course": "Database Systems", "deadline": "Nov 28, 2026"}
-    ]
-    return render_template('teacher/assignments.html', assignments=assignments)
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    if request.method == 'POST':
+        course_id = request.form.get('course_id')
+        title = request.form.get('title')
+        deadline = request.form.get('deadline')
+        total_marks = request.form.get('total_marks')
+        conn.execute('INSERT INTO assignments (course_id, title, deadline, total_marks) VALUES (?, ?, ?, ?)', (course_id, title, deadline, total_marks))
+        conn.commit()
+        flash('Assignment Created!', 'success')
+    
+    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    assignments = conn.execute('SELECT assignments.*, courses.title as course_title FROM assignments JOIN courses ON assignments.course_id = courses.id WHERE courses.teacher_id = ?', (session['user_id'],)).fetchall()
+    conn.close()
+    return render_template('teacher/assignments.html', courses=courses, assignments=assignments)
 
-@teacher_bp.route('/teacher/quizzes')
+# Create Quiz
+@teacher_bp.route('/teacher/quizzes', methods=['GET', 'POST'])
 def quizzes_page():
-    quizzes = [
-        {"title": "Quiz 1: Basics of SCM", "course": "Software Construction", "questions": 10},
-        {"title": "Quiz 1: Normalization", "course": "Database Systems", "questions": 15}
-    ]
-    return render_template('teacher/quizzes.html', quizzes=quizzes)
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    if request.method == 'POST':
+        course_id = request.form.get('course_id')
+        title = request.form.get('title')
+        total_marks = request.form.get('total_marks')
+        conn.execute('INSERT INTO quizzes (course_id, title, total_marks) VALUES (?, ?, ?)', (course_id, title, total_marks))
+        conn.commit()
+        flash('Quiz Created!', 'success')
+        
+    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    quizzes = conn.execute('SELECT quizzes.*, courses.title as course_title FROM quizzes JOIN courses ON quizzes.course_id = courses.id WHERE courses.teacher_id = ?', (session['user_id'],)).fetchall()
+    conn.close()
+    return render_template('teacher/quizzes.html', courses=courses, quizzes=quizzes)
 
-@teacher_bp.route('/teacher/grading')
+# Grading Page
+@teacher_bp.route('/teacher/grading', methods=['GET', 'POST'])
 def grading_page():
-    submissions = [
-        {"student": "Musfirah (041)", "task": "SCM Plan", "course": "SC", "date": "Today"},
-        {"student": "Safa (048)", "task": "SQL Queries", "course": "DB", "date": "Yesterday"}
-    ]
-    return render_template('teacher/grading.html', submissions=submissions)
-
-
-@teacher_bp.route('/teacher/action/<action_type>/<item_name>')
-def mock_action(action_type, item_name):
-    return render_template('teacher/action_success.html', action_type=action_type, item_name=item_name)
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    if request.method == 'POST':
+        student_id = request.form.get('student_id')
+        course_id = request.form.get('course_id')
+        assessment = request.form.get('assessment')
+        marks = request.form.get('marks')
+        total = request.form.get('total')
+        feedback = request.form.get('feedback')
+        conn.execute('INSERT INTO results (student_id, course_id, assessment, marks_obtained, total_marks, feedback) VALUES (?, ?, ?, ?, ?, ?)', (student_id, course_id, assessment, marks, total, feedback))
+        conn.commit()
+        flash('Marks Graded Successfully!', 'success')
+        
+    students = conn.execute('''SELECT users.id, users.name, courses.title as course_title, courses.id as course_id FROM enrollments 
+        JOIN users ON enrollments.student_id = users.id JOIN courses ON enrollments.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+    conn.close()
+    return render_template('teacher/grading.html', students=students)

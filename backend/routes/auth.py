@@ -1,24 +1,58 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, render_template, request, redirect, url_for, session
+from backend.database import get_connection
+from werkzeug.security import check_password_hash, generate_password_hash
 
 auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route('/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
         role = request.form.get('role')
-        # Role ke hisaab se redirect karein
-        if role == 'student':
-            return redirect(url_for('student.dashboard'))
-        elif role == 'teacher':
-            return redirect(url_for('teacher.dashboard'))
+        
+        conn = get_connection()
+        user = conn.execute("SELECT * FROM users WHERE email = ? AND role = ?", (email, role)).fetchone()
+        conn.close()
+        
+        if user and check_password_hash(user['password'], password):
+            session['user_id'] = user['id']
+            session['role'] = user['role']
+            session['name'] = user['name']
+            
+            if role == 'student':
+                return redirect(url_for('student.dashboard'))
+            elif role == 'teacher':
+                return redirect(url_for('teacher.dashboard'))
         else:
-            return redirect(url_for('courses.list_courses'))
+            return "Invalid Credentials! <a href='/'>Try again</a>"
+            
     return render_template('auth/login.html')
 
 @auth_bp.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
-        # Signup logic baad mein
-        return redirect(url_for('auth.login'))
+        name = request.form.get('name')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        role = 'student' # By default student
+        
+        conn = get_connection()
+        try:
+            conn.execute("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+                         (name, email, generate_password_hash(password), role))
+            conn.commit()
+            conn.close()
+            return redirect(url_for('auth.login'))
+        except:
+            conn.close()
+            return "Email already exists! <a href='/signup'>Try again</a>"
+            
     return render_template('auth/signup.html')
+
+@auth_bp.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('auth.login'))
+
 

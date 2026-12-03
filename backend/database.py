@@ -35,7 +35,13 @@ def init_db():
     # 7. Quizzes
     cursor.execute('''CREATE TABLE IF NOT EXISTS quizzes (
         id INTEGER PRIMARY KEY AUTOINCREMENT, course_id INTEGER, title TEXT, total_marks INTEGER)''')
-
+    # 8. Submissions Table (Assignment submit karne ke liye)
+    cursor.execute('''CREATE TABLE IF NOT EXISTS submissions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, 
+        assignment_id INTEGER, 
+        student_id INTEGER, 
+        file_name TEXT, 
+        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
     # Default Users
     cursor.execute("SELECT * FROM users WHERE email = 'student@lms.com'")
     if not cursor.fetchone():

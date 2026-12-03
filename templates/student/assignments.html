@@ -12,10 +12,9 @@
         <a href="/student/dashboard"><i class="fas fa-home"></i> Dashboard</a>
         <a href="/student/courses"><i class="fas fa-book"></i> My Enrolled Courses</a> 
         <a href="/student/materials"><i class="fas fa-folder-open"></i> Study Materials</a>
-        <a href="/student/assignments"><i class="fas fa-file-alt"></i> Assignments</a>
-        <a href="/student/quizzes"><i class="fas fa-poll"></i> Quizzes</a>
+        <a href="/student/assignments" class="active"><i class="fas fa-file-alt"></i> Assignments</a>
         <a href="/results"><i class="fas fa-chart-line"></i> My Results</a>
-        <a href="/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="main-content">
         <h1>Assignments & Deadlines</h1>
@@ -24,11 +23,24 @@
             <div class="list-item">
                 <div class="icon-box orange"><i class="fas fa-file-alt"></i></div>
                 <div class="item-details">
-                    <h4>{{ assignment.title }}</h4>
-                    <p>Course: {{ assignment.course }} | Due: {{ assignment.deadline }}</p>
+                    <!-- Yahan brackets theek kar diye hain -->
+                    <h4>{{ assignment['title'] }}</h4>
+                    <p>Course: {{ assignment['course_title'] }} | Due: {{ assignment['deadline'] }}</p>
                 </div>
-                <a href="/student/action/submit/{{ assignment.title }}" class="btn-sm">Submit Task</a>
+                
+                <!-- Yahan se naya form shuru hota hai -->
+<form action="/student/assignments/submit/{{ assignment['id'] }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; align-items: center; margin: 0;">
+    <!-- File Choose Karne Ka Option -->
+    <input type="file" name="file" required style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; max-width: 200px;">
+    
+    <!-- Submit Button -->
+    <button type="submit" class="btn-sm" style="background: #16a34a; border: none; cursor: pointer;">Submit Task</button>
+</form>
+<!-- Yahan khatam hota hai -->
+                
             </div>
+            {% else %}
+            <p>No assignments available yet.</p>
             {% endfor %}
         </div>
     </div>

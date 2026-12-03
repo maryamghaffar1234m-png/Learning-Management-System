@@ -19,14 +19,17 @@
                 <div class="input-group"><label>Course</label><select name="course_id" required>{% for c in courses %}<option value="{{ c['id'] }}">{{ c['title'] }}</option>{% endfor %}</select></div>
                 <div class="input-group"><label>Quiz Title</label><input type="text" name="title" required></div>
                 <div class="input-group"><label>Total Marks</label><input type="number" name="total_marks" required></div>
-                <button type="submit" class="btn-primary">Create</button>
+                <button type="submit" class="btn-primary">Create Quiz</button>
             </form>
         </div>
         <div class="section-box mt-20">
             <h2>Active Quizzes</h2>
             {% for q in quizzes %}
-            <div class="list-item"><p><strong>{{ q['title'] }}</strong> (Course: {{ q['course_title'] }})</p></div>
-            {% endfor %}
+            <div class="list-item">
+                <div class="item-details"><h4>{{ q['title'] }}</h4><p>Course: {{ q['course_title'] }} | Marks: {{ q['total_marks'] }}</p></div>
+                <form action="/teacher/quizzes/delete/{{ q['id'] }}" method="POST"><button type="submit" class="btn-sm" style="background: #ef4444; border: none;">Delete</button></form>
+            </div>
+            {% else %}<p>No quizzes created yet.</p>{% endfor %}
         </div>
     </div>
 </body>

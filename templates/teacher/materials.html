@@ -54,7 +54,7 @@
                 
                 <!-- DOWNLOAD AUR DELETE BUTTONS -->
                 <div style="display: flex; gap: 10px;">
-                    <a href="/static/uploads/{{ m['file_name'] }}" target="_blank" class="btn-sm">Download</a>
+                    <a href="{{ url_for('static', filename='uploads/' + m['file_name']) }}" target="_blank" class="btn-sm">Download</a>
                     <form action="/teacher/materials/delete/{{ m['id'] }}" method="POST" style="margin: 0;">
                         <button type="submit" class="btn-sm" style="background: #ef4444; border: none; cursor: pointer;">Delete</button>
                     </form>

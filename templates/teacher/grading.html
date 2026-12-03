@@ -17,21 +17,23 @@
         <div class="section-box" style="max-width: 600px; margin-top: 20px;">
             <form method="POST">
                 <div class="input-group">
-                    <label>Select Student & Course</label>
-                    <select name="student_id" required>
+                    <label>Select Student (Course)</label>
+                    <!-- Yahan hum student_id aur course_id dono bhej rahe hain -->
+                    <select name="student_course" required>
                         {% for s in students %}
-                        <option value="{{ s['id'] }}">{{ s['name'] }} ({{ s['course_title'] }})</option>
+                        <option value="{{ s['id'] }}_{{ s['course_id'] }}">{{ s['name'] }} - {{ s['course_title'] }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <!-- Hidden fields to grab course_id if needed -->
-                <div class="input-group"><label>Assessment Name</label><input type="text" name="assessment" required></div>
+                <div class="input-group"><label>Assessment Name (e.g. Assignment 1)</label><input type="text" name="assessment" required></div>
                 <div class="input-group"><label>Marks Obtained</label><input type="number" name="marks" required></div>
                 <div class="input-group"><label>Total Marks</label><input type="number" name="total" required></div>
-                <div class="input-group"><label>Feedback</label><input type="text" name="feedback" required></div>
+                <div class="input-group"><label>Feedback Comments</label><input type="text" name="feedback" required></div>
                 <button type="submit" class="btn-primary">Submit Grade</button>
             </form>
         </div>
     </div>
 </body>
 </html>
+
+

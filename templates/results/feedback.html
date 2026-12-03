@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Feedback - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-chart-line"></i> LMS Results</h2>
+        <a href="/student/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/results"><i class="fas fa-poll"></i> My Results</a>
+        <a href="/results/feedback" class="active"><i class="fas fa-comment-dots"></i> Feedback</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <h1>All Teacher Feedback</h1>
+        <div class="section-box mt-20">
+            {% for fb in feedbacks %}
+            <div class="list-item" style="display: block; padding-bottom: 15px; border-bottom: 1px solid #f1f5f9; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <!-- Yahan Course ka naam asli database se aa raha hai -->
+                    <h4 style="color: #1e293b; font-size: 16px;">{{ fb['course_name'] }}</h4>
+                    
+                    <!-- Yahan Teacher ka naam asli database se aa raha hai -->
+                    <span style="font-size: 13px; color: #64748b; background: #f8fafc; padding: 3px 8px; border-radius: 5px;">
+                        <i class="fas fa-user-tie"></i> {{ fb['teacher_name'] }}
+                    </span>
+                </div>
+                <!-- Yahan asli feedback aa raha hai -->
+                <p style="font-style: italic; color: #475569; background: #f8fafc; padding: 12px; border-left: 4px solid #9333ea; border-radius: 0 8px 8px 0; font-size: 14px;">
+                    "{{ fb['feedback'] }}"
+                </p>
+            </div>
+            {% else %}
+            <p style="color: #64748b;">No feedback has been provided by teachers yet.</p>
+            {% endfor %}
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="/results" class="btn-primary" style="width: auto; padding: 10px 20px; text-decoration: none;"><i class="fas fa-arrow-left"></i> Back to Results</a>
+        </div>
+    </div>
+</body>
+</html>

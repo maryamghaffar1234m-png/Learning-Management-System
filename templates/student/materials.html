@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Study Materials</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/static/css/style.css"></head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-graduation-cap"></i> LMS Student</h2>
+        <a href="/student/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/student/courses"><i class="fas fa-book"></i> Available Courses</a>
+        <a href="/student/materials" class="active"><i class="fas fa-folder-open"></i> Study Materials</a>
+        <a href="/student/assignments"><i class="fas fa-file-alt"></i> Assignments</a>
+        <a href="/results"><i class="fas fa-chart-line"></i> My Results</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="main-content">
+        <h1>Study Materials</h1>
+        <div class="section-box mt-20">
+            {% for m in materials %}
+            <div class="list-item">
+                <div class="icon-box blue"><i class="fas fa-file-pdf"></i></div>
+                <div class="item-details">
+                    <h4>{{ m['title'] }}</h4>
+                    <p>Course: {{ m['course_title'] }}</p>
+                </div>
+                <a href="/static/uploads/{{ m['file_name'] }}" target="_blank" class="btn-sm">Download</a>
+            </div>
+            {% else %}
+            <p>No materials uploaded for your enrolled courses yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

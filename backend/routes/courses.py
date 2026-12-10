@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from backend.database import get_connection
 
-# YEH LINE ZAROORI HAI
 course_bp = Blueprint('courses', __name__)
 
 @course_bp.route('/courses')
@@ -28,6 +27,31 @@ def create_course():
         conn.close()
         return redirect(url_for('courses.list_courses'))
     return render_template('courses/create.html')
+
+# NAYA ROUTE: Edit Course
+@course_bp.route('/courses/edit/<int:id>', methods=['GET', 'POST'])
+def edit_course(id):
+    conn = get_connection()
+    if request.method == 'POST':
+        title = request.form['title']
+        description = request.form['description']
+        conn.execute('UPDATE courses SET title=?, description=? WHERE id=?', (title, description, id))
+        conn.commit()
+        conn.close()
+        return redirect(url_for('courses.list_courses'))
+    
+    course = conn.execute('SELECT * FROM courses WHERE id = ?', (id,)).fetchone()
+    conn.close()
+    return render_template('courses/edit.html', course=course)
+
+# NAYA ROUTE: Delete Course
+@course_bp.route('/courses/delete/<int:id>', methods=['POST'])
+def delete_course(id):
+    conn = get_connection()
+    conn.execute('DELETE FROM courses WHERE id = ?', (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('courses.list_courses'))
 
 @course_bp.route('/courses/<int:id>')
 def course_detail(id):

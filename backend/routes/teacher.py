@@ -111,12 +111,10 @@ def delete_quiz(id):
 def grading_page():
     if 'user_id' not in session: return redirect(url_for('auth.login'))
     conn = get_connection()
+    
     if request.method == 'POST':
-        # Yahan humne student_id aur course_id alag kar liye
-        student_course = request.form.get('student_course').split('_')
-        student_id = student_course[0]
-        course_id = student_course[1]
-        
+        student_id = request.form.get('student_id')
+        course_id = request.form.get('course_id')
         assessment = request.form.get('assessment')
         marks = request.form.get('marks')
         total = request.form.get('total')
@@ -127,9 +125,20 @@ def grading_page():
         conn.commit()
         flash('Marks Graded Successfully!', 'success')
         
+    # 1. Enrolled Students (Marks dene ke liye)
     students = conn.execute('''SELECT users.id, users.name, courses.title as course_title, courses.id as course_id 
         FROM enrollments JOIN users ON enrollments.student_id = users.id 
         JOIN courses ON enrollments.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+    
+    # 2. NAYA: Submitted Assignments fetch karein
+    submissions = conn.execute('''
+        SELECT submissions.*, users.name as student_name, assignments.title as assignment_title 
+        FROM submissions 
+        JOIN users ON submissions.student_id = users.id 
+        JOIN assignments ON submissions.assignment_id = assignments.id
+        JOIN courses ON assignments.course_id = courses.id
+        WHERE courses.teacher_id = ?
+    ''', (session['user_id'],)).fetchall()
+    
     conn.close()
-    return render_template('teacher/grading.html', students=students)
-
+    return render_template('teacher/grading.html', students=students, submissions=submissions)

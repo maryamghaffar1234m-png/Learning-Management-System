@@ -35,10 +35,11 @@ def signup():
         name = request.form.get('name')
         email = request.form.get('email')
         password = request.form.get('password')
-        role = 'student' # By default student
+        role = request.form.get('role') # <-- YEH LINE ZAROORI HAI (HTML se role uthayega)
         
         conn = get_connection()
         try:
+            # Yahan hum role bhi database mein save kar rahe hain
             conn.execute("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
                          (name, email, generate_password_hash(password), role))
             conn.commit()

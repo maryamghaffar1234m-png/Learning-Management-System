@@ -31,6 +31,22 @@
                 <button type="submit" class="btn-primary">Submit Grade</button>
             </form>
         </div>
+    <!-- Submissions List Section -->
+<div class="section-box mt-20">
+    <h2><i class="fas fa-file-alt text-orange"></i> Student Submissions</h2>
+    {% for sub in submissions %}
+    <div class="list-item">
+        <div class="item-details">
+            <h4>{{ sub['assignment_title'] }}</h4>
+            <p>Student: <strong>{{ sub['student_name'] }}</strong> | Uploaded: {{ sub['submitted_at'] }}</p>
+        </div>
+        <!-- Download Button for Teacher -->
+        <a href="/static/submissions/{{ sub['file_name'] }}" target="_blank" class="btn-sm" style="background:#0284c7;"><i class="fas fa-download"></i> Download File</a>
+    </div>
+    {% else %}
+    <p style="color: #64748b;">No assignments submitted yet.</p>
+    {% endfor %}
+</div>
     </div>
 </body>
 </html>

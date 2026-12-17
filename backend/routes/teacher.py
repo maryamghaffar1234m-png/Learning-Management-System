@@ -8,11 +8,9 @@ teacher_bp = Blueprint('teacher', __name__)
 @teacher_bp.route('/teacher/dashboard')
 def dashboard():
     if 'user_id' not in session: return redirect(url_for('auth.login'))
-    teacher_id = session['user_id']
     conn = get_connection()
-    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (teacher_id,)).fetchall()
-    total_students = conn.execute('''SELECT COUNT(DISTINCT student_id) FROM enrollments 
-        JOIN courses ON enrollments.course_id = courses.id WHERE courses.teacher_id = ?''', (teacher_id,)).fetchone()[0]
+    courses = conn.execute('SELECT * FROM courses').fetchall()
+    total_students = conn.execute('SELECT COUNT(DISTINCT student_id) FROM enrollments').fetchone()[0]
     conn.close()
     teacher_info = {"name": session['name'], "total_courses": len(courses), "total_students": total_students}
     return render_template('teacher/dashboard.html', teacher=teacher_info, courses=courses)
@@ -34,9 +32,9 @@ def materials_page():
             conn.execute('INSERT INTO materials (course_id, title, file_name) VALUES (?, ?, ?)', (course_id, title, filename))
             conn.commit()
             flash('Material Uploaded!', 'success')
-    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    courses = conn.execute('SELECT * FROM courses').fetchall()
     materials = conn.execute('''SELECT materials.*, courses.title as course_title FROM materials 
-        JOIN courses ON materials.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+        JOIN courses ON materials.course_id = courses.id''').fetchall()
     conn.close()
     return render_template('teacher/materials.html', courses=courses, materials=materials)
 
@@ -65,9 +63,9 @@ def assignments_page():
         conn.execute('INSERT INTO assignments (course_id, title, deadline, total_marks) VALUES (?, ?, ?, ?)', (course_id, title, deadline, total_marks))
         conn.commit()
         flash('Assignment Created!', 'success')
-    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    courses = conn.execute('SELECT * FROM courses').fetchall()
     assignments = conn.execute('''SELECT assignments.*, courses.title as course_title FROM assignments 
-        JOIN courses ON assignments.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+        JOIN courses ON assignments.course_id = courses.id''').fetchall()
     conn.close()
     return render_template('teacher/assignments.html', courses=courses, assignments=assignments)
 
@@ -91,9 +89,9 @@ def quizzes_page():
         conn.execute('INSERT INTO quizzes (course_id, title, total_marks) VALUES (?, ?, ?)', (course_id, title, total_marks))
         conn.commit()
         flash('Quiz Created!', 'success')
-    courses = conn.execute('SELECT * FROM courses WHERE teacher_id = ?', (session['user_id'],)).fetchall()
+    courses = conn.execute('SELECT * FROM courses').fetchall()
     quizzes = conn.execute('''SELECT quizzes.*, courses.title as course_title FROM quizzes 
-        JOIN courses ON quizzes.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+        JOIN courses ON quizzes.course_id = courses.id''').fetchall()
     conn.close()
     return render_template('teacher/quizzes.html', courses=courses, quizzes=quizzes)
 
@@ -106,13 +104,11 @@ def delete_quiz(id):
     return redirect(url_for('teacher.quizzes_page'))
 
 # --- GRADING ---
-
 @teacher_bp.route('/teacher/grading', methods=['GET', 'POST'])
 def grading_page():
     if 'user_id' not in session: return redirect(url_for('auth.login'))
     conn = get_connection()
     if request.method == 'POST':
-        # Yahan humne student_id aur course_id alag kar liye
         student_course = request.form.get('student_course').split('_')
         student_id = student_course[0]
         course_id = student_course[1]
@@ -129,7 +125,6 @@ def grading_page():
         
     students = conn.execute('''SELECT users.id, users.name, courses.title as course_title, courses.id as course_id 
         FROM enrollments JOIN users ON enrollments.student_id = users.id 
-        JOIN courses ON enrollments.course_id = courses.id WHERE courses.teacher_id = ?''', (session['user_id'],)).fetchall()
+        JOIN courses ON enrollments.course_id = courses.id''').fetchall()
     conn.close()
     return render_template('teacher/grading.html', students=students)
-

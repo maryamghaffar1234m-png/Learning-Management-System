@@ -18,25 +18,32 @@
     </div>
     <div class="main-content">
         <h1>Assignments & Deadlines</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="padding:10px; background:#dcfce7; border-radius:5px;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
         <div class="section-box mt-20">
             {% for assignment in assignments %}
             <div class="list-item">
                 <div class="icon-box orange"><i class="fas fa-file-alt"></i></div>
                 <div class="item-details">
-                    <!-- Yahan brackets theek kar diye hain -->
                     <h4>{{ assignment['title'] }}</h4>
-                    <p>Course: {{ assignment['course_title'] }} | Due: {{ assignment['deadline'] }}</p>
+                    <p>Course: {{ assignment['course_title'] }} | Due: {{ assignment['deadline'] if assignment['deadline'] else 'No Deadline' }} | Marks: {{ assignment['total_marks'] }}</p>
                 </div>
                 
-                <!-- Yahan se naya form shuru hota hai -->
-<form action="/student/assignments/submit/{{ assignment['id'] }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; align-items: center; margin: 0;">
-    <!-- File Choose Karne Ka Option -->
-    <input type="file" name="file" required style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; max-width: 200px;">
-    
-    <!-- Submit Button -->
-    <button type="submit" class="btn-sm" style="background: #16a34a; border: none; cursor: pointer;">Submit Task</button>
-</form>
-<!-- Yahan khatam hota hai -->
+                {% if assignment['submission_id'] %}
+                    <button class="btn-sm" disabled style="background: #16a34a; border: none; color: white; cursor: not-allowed;">Submitted ✅</button>
+                {% else %}
+                    <form action="/student/assignments/submit/{{ assignment['id'] }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; align-items: center; margin: 0;">
+                        <input type="file" name="file" required style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; max-width: 200px;">
+                        <button type="submit" class="btn-sm" style="background: #16a34a; border: none; cursor: pointer;">Submit Task</button>
+                    </form>
+                {% endif %}
                 
             </div>
             {% else %}

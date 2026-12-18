@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>Grading</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/static/css/style.css"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Grading - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .flash-box { padding: 12px; margin: 15px 0; border-radius: 8px; font-weight: 600; }
+        .flash-error { background-color: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+        .flash-success { background-color: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+    </style>
+</head>
 <body>
     <div class="sidebar">
         <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
@@ -11,13 +21,26 @@
         <a href="/teacher/grading" class="active"><i class="fas fa-check-circle"></i> Grading</a>
         <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
+
     <div class="main-content">
         <h1>Grade Students</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% if category == 'error' %}
+                <div class="flash-box flash-error">{{ message }}</div>
+              {% else %}
+                <div class="flash-box flash-success">{{ message }}</div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
         <div class="section-box" style="max-width: 600px; margin-top: 20px;">
             <form method="POST">
                 <div class="input-group">
                     <label>Select Student (Course)</label>
-                    <!-- Yahan hum student_id aur course_id dono bhej rahe hain -->
                     <select name="student_course" required>
                         {% for s in students %}
                         <option value="{{ s['id'] }}_{{ s['course_id'] }}">{{ s['name'] }} - {{ s['course_title'] }}</option>
@@ -25,30 +48,66 @@
                     </select>
                 </div>
                 <div class="input-group"><label>Assessment Name (e.g. Assignment 1)</label><input type="text" name="assessment" required></div>
-                <div class="input-group"><label>Marks Obtained</label><input type="number" name="marks" required></div>
-                <div class="input-group"><label>Total Marks</label><input type="number" name="total" required></div>
-                <div class="input-group"><label>Feedback Comments</label><input type="text" name="feedback" required></div>
+                <div class="input-group"><label>Marks Obtained</label><input type="number" step="0.5" name="marks" required></div>
+                <div class="input-group"><label>Total Marks</label><input type="number" step="0.5" name="total" required></div>
+                <div class="input-group"><label>Feedback Comments</label><input type="text" name="feedback"></div>
                 <button type="submit" class="btn-primary">Submit Grade</button>
             </form>
         </div>
-    <!-- Submissions List Section -->
-<div class="section-box mt-20">
-    <h2><i class="fas fa-file-alt text-orange"></i> Student Submissions</h2>
-    {% for sub in submissions %}
-    <div class="list-item">
-        <div class="item-details">
-            <h4>{{ sub['assignment_title'] }}</h4>
-            <p>Student: <strong>{{ sub['student_name'] }}</strong> | Uploaded: {{ sub['submitted_at'] }}</p>
+
+        <!-- Student Submissions -->
+        <div class="section-box mt-20">
+            <h2><i class="fas fa-file-alt text-orange"></i> Student Submissions</h2>
+            {% for sub in submissions %}
+            <div class="list-item">
+                <div class="item-details">
+                    <h4>{{ sub['assignment_title'] }}</h4>
+                    <p>Student: <strong>{{ sub['student_name'] }}</strong> | Uploaded: {{ sub['submitted_at'] }}</p>
+                </div>
+                <a href="/static/submissions/{{ sub['file_name'] }}" target="_blank" class="btn-sm" style="background:#0284c7;"><i class="fas fa-download"></i> Download File</a>
+            </div>
+            {% else %}
+            <p style="color: #64748b;">No assignments submitted yet.</p>
+            {% endfor %}
         </div>
-        <!-- Download Button for Teacher -->
-        <a href="/static/submissions/{{ sub['file_name'] }}" target="_blank" class="btn-sm" style="background:#0284c7;"><i class="fas fa-download"></i> Download File</a>
-    </div>
-    {% else %}
-    <p style="color: #64748b;">No assignments submitted yet.</p>
-    {% endfor %}
-</div>
+
+        <!-- Uploaded Results List -->
+        <div class="section-box mt-20">
+            <h2><i class="fas fa-poll text-green"></i> Uploaded Results</h2>
+            {% if results %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Assessment</th>
+                        <th>Marks</th>
+                        <th>Feedback</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td><strong>{{ r['student_name'] }}</strong></td>
+                        <td>{{ r['course_title'] }}</td>
+                        <td>{{ r['assessment'] }}</td>
+                        <td>{{ r['marks_obtained'] }} / {{ r['total_marks'] }}</td>
+                        <td>{{ r['feedback'] }}</td>
+                        <td>
+                            <a href="/teacher/grading/edit/{{ r['id'] }}" class="btn-sm" style="background:#f59e0b;">Edit</a>
+                            <form action="/teacher/grading/delete/{{ r['id'] }}" method="POST" style="display:inline; margin:0;">
+                                <button type="submit" class="btn-sm" style="background:#ef4444; border:none; cursor:pointer;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: #64748b;">No results uploaded yet.</p>
+            {% endif %}
+        </div>
     </div>
 </body>
 </html>
-
-

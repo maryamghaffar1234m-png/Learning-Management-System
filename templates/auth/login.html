@@ -2,10 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LMS - Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .flash-box {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .flash-error {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .flash-success {
+            background-color: #dcfce7;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+    </style>
 </head>
 <body>
     <div class="login-wrapper">
@@ -15,6 +33,19 @@
                 <h2>Welcome to LMS</h2>
                 <p>Login to access your dashboard</p>
             </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  {% if category == 'error' %}
+                    <div class="flash-box flash-error">{{ message }}</div>
+                  {% else %}
+                    <div class="flash-box flash-success">{{ message }}</div>
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
             <form action="/" method="POST">
                 <div class="input-group">
                     <label>Email Address <span class="required">*</span></label>
@@ -43,7 +74,7 @@
                 <div class="form-options">
                     <label class="remember-me"><input type="checkbox"> Remember me</label>
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%;">Login <i class="fas fa-arrow-right"></i></button>
+                <button type="submit" class="btn-primary">Login <i class="fas fa-arrow-right"></i></button>
             </form>
             <div style="text-align: center; margin-top: 15px; font-size: 14px;">
                 <p>Don't have an account? <a href="/signup" style="color: #0284c7; text-decoration: none; font-weight: 600;">Sign Up</a></p>
@@ -52,4 +83,3 @@
     </div>
 </body>
 </html>
-

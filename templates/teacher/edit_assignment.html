@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Assignment - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> LMS Teacher</h2>
+        <a href="/teacher/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/teacher/assignments" class="active"><i class="fas fa-file-signature"></i> Assignments</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="main-content">
+        <h1>Edit Assignment</h1>
+        <div class="section-box" style="max-width: 600px; margin-top: 20px;">
+            <form method="POST">
+                <div class="input-group">
+                    <label>Course <span class="required">*</span></label>
+                    <select name="course_id" required>
+                        {% for c in courses %}
+                        <option value="{{ c['id'] }}" {% if c['id'] == assignment['course_id'] %}selected{% endif %}>{{ c['title'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Title <span class="required">*</span></label>
+                    <input type="text" name="title" value="{{ assignment['title'] }}" minlength="3" required>
+                </div>
+                <div class="input-group">
+                    <label>Deadline <span class="required">*</span></label>
+                    <input type="date" name="deadline" value="{{ assignment['deadline'] }}" required>
+                </div>
+                <div class="input-group">
+                    <label>Total Marks <span class="required">*</span></label>
+                    <input type="number" name="total_marks" value="{{ assignment['total_marks'] }}" min="1" step="0.5" required>
+                </div>
+                <button type="submit" class="btn-primary">Update Assignment</button>
+                <a href="/teacher/assignments" class="btn-sm" style="background:#64748b; margin-left:10px; text-decoration:none;">Cancel</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -63,13 +63,20 @@ def assignments_page():
     conn = get_connection()
     if request.method == 'POST':
         course_id = request.form.get('course_id')
-        title = request.form.get('title')
+        title = request.form.get('title', '').strip()
         deadline = request.form.get('deadline')
         total_marks = request.form.get('total_marks')
+
+        if not course_id or len(title) < 3 or not deadline or not total_marks or float(total_marks) <= 0:
+            flash('Please fill all assignment fields with valid values.', 'error')
+            conn.close()
+            return redirect(url_for('teacher.assignments_page'))
+
         conn.execute('INSERT INTO assignments (course_id, title, deadline, total_marks) VALUES (?, ?, ?, ?)',
                      (course_id, title, deadline, total_marks))
         conn.commit()
         flash('Assignment Created Successfully!', 'success')
+
     courses = conn.execute('SELECT * FROM courses').fetchall()
     assignments = conn.execute('''
         SELECT assignments.*, courses.title as course_title
@@ -77,6 +84,38 @@ def assignments_page():
     ''').fetchall()
     conn.close()
     return render_template('teacher/assignments.html', courses=courses, assignments=assignments)
+
+@teacher_bp.route('/teacher/assignments/edit/<int:id>', methods=['GET', 'POST'])
+def edit_assignment(id):
+    if 'user_id' not in session: return redirect(url_for('auth.login'))
+    conn = get_connection()
+    if request.method == 'POST':
+        course_id = request.form.get('course_id')
+        title = request.form.get('title', '').strip()
+        deadline = request.form.get('deadline')
+        total_marks = request.form.get('total_marks')
+
+        if not course_id or len(title) < 3 or not deadline or not total_marks or float(total_marks) <= 0:
+            flash('Please fill all assignment fields with valid values.', 'error')
+            conn.close()
+            return redirect(url_for('teacher.edit_assignment', id=id))
+
+        conn.execute('''
+            UPDATE assignments SET course_id = ?, title = ?, deadline = ?, total_marks = ?
+            WHERE id = ?
+        ''', (course_id, title, deadline, total_marks, id))
+        conn.commit()
+        conn.close()
+        flash('Assignment Updated Successfully!', 'success')
+        return redirect(url_for('teacher.assignments_page'))
+
+    assignment = conn.execute('SELECT * FROM assignments WHERE id = ?', (id,)).fetchone()
+    courses = conn.execute('SELECT * FROM courses').fetchall()
+    conn.close()
+    if not assignment:
+        flash('Assignment not found.', 'error')
+        return redirect(url_for('teacher.assignments_page'))
+    return render_template('teacher/edit_assignment.html', assignment=assignment, courses=courses)
 
 @teacher_bp.route('/teacher/assignments/delete/<int:id>', methods=['POST'])
 def delete_assignment(id):

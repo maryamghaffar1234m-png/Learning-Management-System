@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>Enroll Courses</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/static/css/style.css"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Available Courses - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .flash-box { padding: 12px; margin: 15px 0; border-radius: 8px; font-weight: 600; }
+        .flash-error { background-color: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+        .flash-success { background-color: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+    </style>
+</head>
 <body>
     <div class="sidebar">
         <h2><i class="fas fa-graduation-cap"></i> LMS Student</h2>
@@ -13,20 +23,36 @@
     </div>
     <div class="main-content">
         <h1>Available Courses</h1>
-        <div class="card-container mt-20">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-box {{ 'flash-error' if category == 'error' else 'flash-success' }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="section-box mt-20">
             {% for course in courses %}
-            <div class="card">
-                <h3>{{ course['title'] }}</h3>
-                <p><i class="fas fa-chalkboard-teacher text-blue"></i> Instructor: {{ course['teacher_name'] }}</p>
-                <div style="margin-top: 15px; display: flex; gap: 10px;">
-                    <form action="/student/enroll/{{ course['id'] }}" method="POST" style="flex: 1;">
-                        <button type="submit" class="btn-sm" style="width: 100%; background: #16a34a;">Enroll Now</button>
-                    </form>
-                    <a href="/student/materials" class="btn-sm" style="flex: 1; text-align: center; background: #0284c7;">Go to Materials</a>
+            <div class="list-item" style="padding: 15px 0; border-bottom: 1px solid #e2e8f0;">
+                <div class="item-details" style="flex: 1;">
+                    <h4>{{ course['title'] }}</h4>
+                    <p><i class="fas fa-chalkboard-teacher text-blue"></i> Instructor: {{ course['teacher_name'] or 'Unassigned' }}</p>
+                    <p style="font-size: 13px; color:#64748b;">{{ course['description'] }}</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    {% if course['is_enrolled'] %}
+                        <button type="button" class="btn-sm" disabled style="background:#16a34a; color:white; border:none; cursor:not-allowed;">Already Enrolled ✅</button>
+                    {% else %}
+                        <form action="/student/enroll/{{ course['id'] }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn-sm" style="background:#16a34a; border:none; cursor:pointer;">Enroll Now</button>
+                        </form>
+                    {% endif %}
+                    <a href="/student/materials" class="btn-sm" style="background:#0284c7;">Go to Materials</a>
                 </div>
             </div>
             {% else %}
-            <p>No courses available yet.</p>
+            <p style="color:#64748b;">No courses available yet.</p>
             {% endfor %}
         </div>
     </div>

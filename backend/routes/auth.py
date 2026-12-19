@@ -1,8 +1,11 @@
+import re
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from backend.database import get_connection
 from werkzeug.security import check_password_hash, generate_password_hash
 
 auth_bp = Blueprint('auth', __name__)
+
+EMAIL_REGEX = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
 
 @auth_bp.route('/', methods=['GET', 'POST'])
 def login():
@@ -13,6 +16,10 @@ def login():
 
         if not email or not password or not role:
             flash("Please fill in all fields.", "error")
+            return render_template('auth/login.html')
+
+        if not re.match(EMAIL_REGEX, email):
+            flash("Please enter a valid email address (e.g. name@example.com).", "error")
             return render_template('auth/login.html')
 
         conn = get_connection()
@@ -42,17 +49,34 @@ def signup():
         name = request.form.get('name', '').strip()
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '')
-        role = request.form.get('role', 'student')
+        role = request.form.get('role', 'student').strip()
 
+        # Validations
         if not name or not email or not password:
-            flash("Please fill in all required fields.", "error")
+            flash("All fields are required.", "error")
+            return render_template('auth/signup.html')
+
+        if len(name) < 3:
+            flash("Full name must be at least 3 characters long.", "error")
+            return render_template('auth/signup.html')
+
+        if not re.match(EMAIL_REGEX, email):
+            flash("Please enter a valid email address (e.g. name@example.com).", "error")
+            return render_template('auth/signup.html')
+
+        if len(password) < 6:
+            flash("Password must be at least 6 characters long.", "error")
+            return render_template('auth/signup.html')
+
+        if role not in ['student', 'teacher']:
+            flash("Please select a valid role (Student or Teacher).", "error")
             return render_template('auth/signup.html')
 
         conn = get_connection()
         existing = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if existing:
             conn.close()
-            flash("Email already registered. Please login instead.", "error")
+            flash("This email is already registered. Please login instead.", "error")
             return render_template('auth/signup.html')
 
         conn.execute("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
